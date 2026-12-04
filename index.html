@@ -27,14 +27,18 @@
     </header>
 
     <nav class="devices" aria-label="Devices">
-      <p class="eyebrow">Devices / 07</p>
+      <div class="nav-tabs" role="tablist">
+        <button type="button" role="tab" data-group="devices" aria-selected="true">Devices / 07</button>
+        <button type="button" role="tab" data-group="attacks" aria-selected="false">Attacks / 13</button>
+      </div>
       <ol id="device-list"></ol>
+      <ol id="attack-list" hidden></ol>
     </nav>
 
     <aside class="panel" id="panel">
       <p class="eyebrow reveal" id="d-eyebrow"></p>
       <h1 class="reveal" id="d-name"></h1>
-      <p class="file reveal"><span>dataset</span> <code id="d-file"></code></p>
+      <p class="file reveal"><span id="d-file-label">dataset</span> <code id="d-file"></code></p>
 
       <section class="reveal">
         <h2 class="eyebrow">Telemetry</h2>
@@ -52,7 +56,7 @@
       </section>
 
       <section class="reveal">
-        <h2 class="eyebrow">3D model search terms</h2>
+        <h2 class="eyebrow" id="d-tags-title">3D model search terms</h2>
         <div class="chips" id="d-search"></div>
       </section>
     </aside>

@@ -73,7 +73,27 @@ button { font: inherit; color: inherit; }
   width: var(--nav-w);
   z-index: 2;
 }
-.devices ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.devices { bottom: 64px; display: flex; flex-direction: column; }
+.devices ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.devices ol[hidden] { display: none; }
+.nav-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.nav-tabs button {
+  flex: 1;
+  padding: 8px 6px;
+  background: none;
+  border: 1px solid var(--line);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+  cursor: pointer;
+}
+.nav-tabs button[aria-selected='true'] { color: var(--text); border-color: var(--muted); background: #ffffff08; }
+.nav-tabs button[data-group='attacks'][aria-selected='true'] { border-color: #ff776888; color: var(--accent); }
+.devices .fl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#attack-list button[aria-current] { background: linear-gradient(90deg, #ff776818, transparent); box-shadow: inset 2px 0 var(--accent); }
+#attack-list button[aria-current] .num { color: var(--accent); }
 .devices li { border-bottom: 1px solid var(--line); }
 .devices button {
   width: 100%;
@@ -172,6 +192,7 @@ button { font: inherit; color: inherit; }
   .top-actions .ghost { padding: 6px 8px; font-size: 10px; }
   .live { display: none; }
   .devices, .panel { position: relative; top: auto; left: auto; right: auto; bottom: auto; width: auto; }
+  .devices ol { overflow-x: auto; overflow-y: visible; }
   .devices { padding: 16px 16px 0; background: var(--bg); }
   .devices ol { display: flex; overflow-x: auto; border: 0; gap: 6px; }
   .devices li { border: 1px solid var(--line); flex: 0 0 auto; }

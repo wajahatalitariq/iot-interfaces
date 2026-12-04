@@ -4,7 +4,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { animate, stagger } from 'animejs';
 import { C, M, cyl, at } from './kit.js';
-import definitions from './devices/index.js';
+import deviceDefs from './devices/index.js';
+import attackDefs from './attacks/index.js';
 
 const POLL_MS = 1600;
 const LOG_LINES = 6;
@@ -82,7 +83,8 @@ scene.add(rings);
 // ---------- devices ----------
 const stage = new THREE.Group();
 scene.add(stage);
-const devices = definitions.map((def) => {
+// devices and attack scenes share one interface (see devices/index.js, attacks/define.js)
+const devices = [...deviceDefs, ...attackDefs].map((def) => {
   const model = def.build();
   model.group.visible = false;
   stage.add(model.group);
@@ -93,7 +95,10 @@ const devices = definitions.map((def) => {
 
 // ---------- UI ----------
 const ui = {
-  list: $('device-list'),
+  lists: { devices: $('device-list'), attacks: $('attack-list') },
+  tabs: [...document.querySelectorAll('.nav-tabs button')],
+  fileLabel: $('d-file-label'),
+  tagsTitle: $('d-tags-title'),
   eyebrow: $('d-eyebrow'),
   name: $('d-name'),
   file: $('d-file'),
@@ -105,24 +110,38 @@ const ui = {
 };
 const pad = (i) => String(i + 1).padStart(2, '0');
 
+const groupOf = (d) => d.def.group ?? 'devices';
+const indexInGroup = (d) => devices.filter((x) => groupOf(x) === groupOf(d)).indexOf(d);
+let shownGroup = null;
+
 devices.forEach((d, i) => {
   const li = document.createElement('li');
-  li.innerHTML = `<button type="button"><span class="num">${pad(i)}</span><span class="nm"></span><span class="fl"></span></button>`;
+  li.innerHTML = `<button type="button"><span class="num">${pad(indexInGroup(d))}</span><span class="nm"></span><span class="fl"></span></button>`;
   li.querySelector('.nm').textContent = d.def.name;
-  li.querySelector('.fl').textContent = d.def.file;
+  li.querySelector('.fl').textContent = groupOf(d) === 'attacks' ? d.def.type : d.def.file;
   li.querySelector('button').addEventListener('click', () => select(i));
-  ui.list.append(li);
+  ui.lists[groupOf(d)].append(li);
 });
-animate(ui.list.children, { opacity: [0, 1], translateX: [-16, 0], delay: stagger(60, { start: 300 }), duration: 700, ease: 'outExpo' });
+
+function showGroup(group) {
+  if (group === shownGroup) return;
+  shownGroup = group;
+  for (const [g, list] of Object.entries(ui.lists)) list.hidden = g !== group;
+  ui.tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.group === group)));
+  animate(ui.lists[group].children, { opacity: [0, 1], translateX: [-16, 0], delay: stagger(45), duration: 600, ease: 'outExpo' });
+}
+ui.tabs.forEach((t) => t.addEventListener('click', () => showGroup(t.dataset.group)));
 
 let active = -1;
 let readoutEls = [];
 
-function renderPanel(device, index) {
+function renderPanel(device) {
   const { def } = device;
-  ui.eyebrow.textContent = `${pad(index)} / ${def.type}`;
+  ui.eyebrow.textContent = `${pad(indexInGroup(device))} / ${def.type}`;
   ui.name.textContent = def.name;
   ui.file.textContent = def.file;
+  ui.fileLabel.textContent = def.fileLabel ?? 'dataset';
+  ui.tagsTitle.textContent = def.tagsTitle ?? '3D model search terms';
 
   ui.readouts.replaceChildren();
   readoutEls = def.readouts(device.state).map((r) => {
@@ -139,7 +158,7 @@ function renderPanel(device, index) {
   renderControls(device);
   renderLog(device);
 
-  ui.search.replaceChildren(...def.search.map((s) => Object.assign(document.createElement('span'), { className: 'chip', textContent: s })));
+  ui.search.replaceChildren(...(def.tags ?? def.search).map((s) => Object.assign(document.createElement('span'), { className: 'chip', textContent: s })));
   animate(ui.panel.querySelectorAll('.reveal'), { opacity: [0, 1], translateY: [14, 0], delay: stagger(55), duration: 650, ease: 'outExpo' });
 }
 
@@ -242,9 +261,13 @@ function select(i) {
   animate(camera.position, { x: pos[0], y: pos[1], z: pos[2], duration: 1500, ease: 'inOutCubic' });
   animate(controls.target, { x: target[0], y: target[1], z: target[2], duration: 1500, ease: 'inOutCubic' });
   animate(edge.scale, { x: [1.08, 1], y: [1.08, 1], duration: 1200, ease: 'outElastic(1, .6)' });
+  // pedestal rim: mint for devices, coral for attack scenes
+  const rim = new THREE.Color(groupOf(next) === 'attacks' ? C.accent : C.mint);
+  animate(edge.material.color, { r: rim.r, g: rim.g, b: rim.b, duration: 800 });
 
-  [...ui.list.children].forEach((li, k) => li.querySelector('button').toggleAttribute('aria-current', k === i));
-  renderPanel(next, i);
+  showGroup(groupOf(next));
+  devices.forEach((d, k) => ui.lists[groupOf(d)].children[indexInGroup(d)].querySelector('button').toggleAttribute('aria-current', k === i));
+  renderPanel(next);
   history.replaceState(null, '', `#${next.def.id}`);
 }
 
