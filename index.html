@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IoT Device Lab · 3D telemetry models</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='%23ff7768'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="stage">
+      <canvas id="scene" role="img" aria-label="Interactive 3D model of the selected IoT device"></canvas>
+    </div>
+
+    <header class="topbar">
+      <div class="brand"><span class="dot" aria-hidden="true"></span>IOT <span class="muted">/ DEVICE LAB</span></div>
+      <div class="top-actions">
+        <span class="live" id="live">LIVE · 1.6 s</span>
+        <button id="toggle-feed" class="ghost" type="button" aria-pressed="false">Pause feed</button>
+        <button id="toggle-motion" class="ghost" type="button" aria-pressed="false">Pause motion</button>
+      </div>
+    </header>
+
+    <nav class="devices" aria-label="Devices">
+      <p class="eyebrow">Devices / 07</p>
+      <ol id="device-list"></ol>
+    </nav>
+
+    <aside class="panel" id="panel">
+      <p class="eyebrow reveal" id="d-eyebrow"></p>
+      <h1 class="reveal" id="d-name"></h1>
+      <p class="file reveal"><span>dataset</span> <code id="d-file"></code></p>
+
+      <section class="reveal">
+        <h2 class="eyebrow">Telemetry</h2>
+        <ul class="readouts" id="d-readouts"></ul>
+      </section>
+
+      <section class="reveal">
+        <h2 class="eyebrow">Interact</h2>
+        <div class="controls" id="d-controls"></div>
+      </section>
+
+      <section class="reveal">
+        <h2 class="eyebrow">Stream</h2>
+        <ol class="log" id="d-log"></ol>
+      </section>
+
+      <section class="reveal">
+        <h2 class="eyebrow">3D model search terms</h2>
+        <div class="chips" id="d-search"></div>
+      </section>
+    </aside>
+
+    <p class="hint">Drag to orbit · Scroll to zoom · ↑ ↓ to switch device</p>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
